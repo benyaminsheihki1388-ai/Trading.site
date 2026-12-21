@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>super project</title>
+
+  <style>
+       * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0a0f1c;
+      --panel: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #00ff9d;
+      --red: #ff4d6d;
+      --blue: #00b8ff;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --panel: rgba(0,0,0,0.03);
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    body {
+      font-family: 'Inter', Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 157, 0.15), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(0, 184, 255, 0.12), transparent 45%);
+      background-attachment: fixed;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px 30px;
+      animation: fadeUp 0.8s ease forwards;
+    }
+
+    header h1 {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 16px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    main {
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    #hero {
+      text-align: center;
+      max-width: 700px;
+      animation: fadeUp 0.8s ease 0.25s both;
+    }
+
+    #hero h2 {
+      font-size: 32px;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    #hero p {
+      color: var(--muted);
+      font-size: 18px;
+      margin-bottom: 28px;
+    }
+
+    #start-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      text-decoration: none;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      color: #0a0f1c;
+      border: none;
+      padding: 14px 36px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.35);
+    }
+
+    #start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(0, 255, 157, 0.7);
+    }
+
+    #start-btn:active {
+      transform: scale(0.97);
+    }
+
+    #spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle 300px at var(--x, 50%) var(--y, 50%),
+        rgba(0, 255, 157, 0.12), transparent 70%);
+      transition: background 0.15s ease-out;
+    }
+
+    .glass-card {
+      margin-top: 40px;
+      padding: 20px 24px;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      text-align: left;
+      animation: fadeIn 0.8s ease 0.45s both;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 16px;
+    }
+
+    .card-row:last-child {
+      border-bottom: none;
+    }
+
+    .card-row span:last-child {
+      display: inline-block;
+      transition: color 0.3s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .up { color: var(--green); font-weight: 700; }
+    .down { color: var(--red); font-weight: 700; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .theme-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.6);
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
+      transform: translateY(-2px);
+    }
+        #bg-chart {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      opacity: 0.2;
+      pointer-events: none;
+    }
+        #start-btn, .theme-btn {
+      transition: transform 0.2s ease-out, box-shadow 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+      will-change: transform;
+    }
+        .glass-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: radial-gradient(
+        180px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(0, 255, 157, 0.25),
+        rgba(0, 255, 157, 0.05) 40%,
+        transparent 70%
+      );
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .glass-card:hover::after {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+    <button class="theme-btn" id="theme-toggle">☀️ Light</button>
+  <header>
+    <h1>welcome to the future of trading</h1>
+    <p>Discover the future of trading — smart, fast, and powered by real-time insights.</p>
+  </header>
+
+  <main>
+    <section id="hero">
+      <h2>Trade smarter, not harder</h2>
+      <p>Analyze the market in seconds and make confident decisions with live data.</p>
+      <a id="start-btn" href="dashboard.html">Start Trading</a>
+
+      <div class="glass-card" id="glass-card">
+        <div class="card-row">
+          <span>BTC / USD</span>
+          <span class="up" id="btc-change">—</span>
+        </div>
+        <div class="card-row">
+          <span>ETH / USD</span>
+          <span class="down" id="eth-change">—</span>
+        </div>
+        <div class="card-row">
+          <span>SOL / USD</span>
+          <span class="up" id="sol-change">—</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="bg-chart"></canvas>
+
+  <div id="spotlight"></div>
+
+  <script>
+    const spotlight = document.getElementById("spotlight");
+
+    window.addEventListener("mousemove", (e) => {
+      spotlight.style.setProperty("--x", e.clientX + "px");
+      spotlight.style.setProperty("--y", e.clientY + "px");
+    });
+
+       const glassCard = document.getElementById("glass-card");
+
+    glassCard.addEventListener("mousemove", (e) => {
+      const rect = glassCard.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      glassCard.style.setProperty("--mx", x + "px");
+      glassCard.style.setProperty("--my", y + "px");
+
+      const dx = (x / rect.width - 0.5) * 2;
+      const dy = (y / rect.height - 0.5) * 2;
+      glassCard.style.boxShadow = `${-dx * 8}px ${-dy * 8}px 35px rgba(0, 0, 0, 0.45), 0 0 ${20 + Math.abs(dx) * 10}px rgba(0, 255, 157, 0.25)`;
+    });
+
+    glassCard.addEventListener("mouseleave", () => {
+      glassCard.style.boxShadow = "0 10px 40px rgba(0, 0, 0, 0.4)";
+    });
+    const coins = {
+      btc: { el: document.getElementById("btc-change"), current: 2.4, base: 2.4 },
+      eth: { el: document.getElementById("eth-change"), current: -0.8, base: -0.8 },
+      sol: { el: document.getElementById("sol-change"), current: 5.1, base: 5.1 }
+    };
+
+    function animateValue(el, from, to, duration) {
+      const start = performance.now();
+
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const current = from + (to - from) * progress;
+
+        const sign = current >= 0 ? "+" : "";
+        el.textContent = sign + current.toFixed(2) + "%";
+
+        el.classList.remove("up", "down");
+        el.classList.add(current >= 0 ? "up" : "down");
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function updatePrice(coin) {
+      const target = coin.base + (Math.random() - 0.5) * 4;
+      animateValue(coin.el, coin.current, target, 1200);
+      coin.current = target;
+    }
+
+    setInterval(() => {
+      for (const key in coins) {
+        updatePrice(coins[key]);
+      }
+    }, 2500);
+           const chartCanvas = document.getElementById("bg-chart");
+    const chartCtx = chartCanvas.getContext("2d");
+
+    function resizeChart() {
+      chartCanvas.width = window.innerWidth;
+      chartCanvas.height = window.innerHeight;
+    }
+    resizeChart();
+    window.addEventListener("resize", resizeChart);
+
+    const chartData = [];
+    let chartPrice = 100;
+    for (let i = 0; i < 120; i++) {
+      chartPrice += (Math.random() - 0.48) * 1.5;
+      chartData.push(chartPrice);
+    }
+
+    function drawChart() {
+      const w = chartCanvas.width;
+      const h = chartCanvas.height;
+      chartCtx.clearRect(0, 0, w, h);
+
+      chartPrice += (Math.random() - 0.48) * 1.2;
+      chartData.push(chartPrice);
+      if (chartData.length > 120) chartData.shift();
+
+      const min = Math.min(...chartData);
+      const max = Math.max(...chartData);
+      const range = max - min || 1;
+      const stepX = w / (chartData.length - 1);
+
+      chartCtx.strokeStyle = "rgba(255,255,255,0.05)";
+      chartCtx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const gy = (h / 4) * i;
+        chartCtx.beginPath();
+        chartCtx.moveTo(0, gy);
+        chartCtx.lineTo(w, gy);
+        chartCtx.stroke();
+      }
+
+      for (let i = 1; i < chartData.length; i++) {
+        const x1 = (i - 1) * stepX;
+        const y1 = h - ((chartData[i - 1] - min) / range) * (h * 0.6) - h * 0.2;
+        const x2 = i * stepX;
+        const y2 = h - ((chartData[i] - min) / range) * (h * 0.6) - h * 0.2;
+
+        const isUp = chartData[i] >= chartData[i - 1];
+
+        chartCtx.beginPath();
+        chartCtx.moveTo(x1, y1);
+        chartCtx.lineTo(x2, y2);
+        chartCtx.strokeStyle = isUp
+          ? "rgba(0, 255, 157, 0.8)"
+          : "rgba(255, 77, 109, 0.8)";
+        chartCtx.lineWidth = 2;
+        chartCtx.stroke();
+      }
+
+      const lastUp = chartData[chartData.length - 1] >= chartData[chartData.length - 2];
+      chartCtx.beginPath();
+      chartCtx.moveTo(0, h);
+      chartData.forEach((val, i) => {
+        const x = i * stepX;
+        const y = h - ((val - min) / range) * (h * 0.6) - h * 0.2;
+        chartCtx.lineTo(x, y);
+      });
+      chartCtx.lineTo(w, h);
+      chartCtx.closePath();
+
+      const fillGrad = chartCtx.createLinearGradient(0, 0, 0, h);
+      if (lastUp) {
+        fillGrad.addColorStop(0, "rgba(0, 255, 157, 0.2)");
+        fillGrad.addColorStop(1, "rgba(0, 255, 157, 0)");
+      } else {
+        fillGrad.addColorStop(0, "rgba(255, 77, 109, 0.2)");
+        fillGrad.addColorStop(1, "rgba(255, 77, 109, 0)");
+      }
+      chartCtx.fillStyle = fillGrad;
+      chartCtx.fill();
+
+      setTimeout(() => requestAnimationFrame(drawChart), 60);
+    }
+
+    drawChart();
+        const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      themeBtn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+    });
+    if (localStorage.getItem("theme") === "light") {
+      document.body.classList.add("light");
+      themeBtn.textContent = "🌙 Dark";
+    }
+        // ---------- Background Chart ----------
+    const bgChart = document.getElementById("bg-chart");
+    const bgCtx = bgChart.getContext("2d");
+
+    function resizeBgChart() {
+      bgChart.width = window.innerWidth;
+      bgChart.height = window.innerHeight;
+    }
+    resizeBgChart();
+    window.addEventListener("resize", resizeBgChart);
+
+    const bgData = [];
+    let bgPrice = 100;
+    for (let i = 0; i < 100; i++) {
+      bgPrice += (Math.random() - 0.48) * 1.2;
+      bgData.push(bgPrice);
+    }
+
+    function drawBgChart() {
+      const w = bgChart.width;
+      const h = bgChart.height;
+      bgCtx.clearRect(0, 0, w, h);
+
+      bgPrice += (Math.random() - 0.48) * 0.8;
+      bgData.push(bgPrice);
+      if (bgData.length > 100) bgData.shift();
+
+      const min = Math.min(...bgData);
+      const max = Math.max(...bgData);
+      const range = max - min || 1;
+      const stepX = w / (bgData.length - 1);
+
+      for (let i = 1; i < bgData.length; i++) {
+        const x1 = (i - 1) * stepX;
+        const y1 = h - ((bgData[i - 1] - min) / range) * (h * 0.6) - h * 0.2;
+        const x2 = i * stepX;
+        const y2 = h - ((bgData[i] - min) / range) * (h * 0.6) - h * 0.2;
+
+        const isUp = bgData[i] >= bgData[i - 1];
+
+        bgCtx.beginPath();
+        bgCtx.moveTo(x1, y1);
+        bgCtx.lineTo(x2, y2);
+        bgCtx.strokeStyle = isUp
+          ? "rgba(0, 255, 157, 0.7)"
+          : "rgba(255, 77, 109, 0.7)";
+        bgCtx.lineWidth = 2;
+        bgCtx.stroke();
+      }
+
+      setTimeout(() => requestAnimationFrame(drawBgChart), 60);
+    }
+
+    drawBgChart();
+
+        // ---------- Magnet Effect ----------
+    const magnetElements = document.querySelectorAll("#start-btn, .theme-btn, header a");
+
+    magnetElements.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const dx = e.clientX - centerX;
+        const dy = e.clientY - centerY;
+
+        el.style.transform = `translate(${dx * 0.3}px, ${dy * 0.3}px)`;
+      });
+
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "translate(0px, 0px)";
+      });
+    });
+  </script>
+</body>
+</html>
