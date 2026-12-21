@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0f1c;
+      --panel: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #00ff9d;
+      --red: #ff4d6d;
+      --blue: #00b8ff;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --panel: rgba(0,0,0,0.03);
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    body {
+      font-family: 'Inter', Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 40px 20px;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 157, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(0, 184, 255, 0.1), transparent 45%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -10%;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 255, 157, 0.15), transparent 65%);
+      animation: breathe 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    header {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    header a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    header a:hover, .theme-btn:hover {
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.6);
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
+      transform: translateY(-2px);
+    }
+
+    main {
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel {
+      padding: 28px;
+      border-radius: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.8s ease 0.25s both;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.12), rgba(0, 184, 255, 0.08));
+      border: 1px solid rgba(0, 255, 157, 0.25);
+      margin-bottom: 28px;
+    }
+
+    .summary-info p {
+      margin: 4px 0;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .summary-info span {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .summary-price {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    .summary-price small {
+      font-size: 14px;
+      color: var(--muted);
+      -webkit-text-fill-color: var(--muted);
+    }
+
+    .section-title {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .banks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .bank-btn {
+      position: relative;
+      padding: 18px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      will-change: transform;
+    }
+
+    .bank-btn .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      color: #0a0f1c;
+    }
+
+    .bank-btn:hover {
+      transform: translateY(-3px);
+      border-color: var(--green);
+      box-shadow: 0 0 22px rgba(0, 255, 157, 0.25);
+    }
+
+    .bank-btn.selected {
+      border-color: var(--green);
+      box-shadow: 0 0 26px rgba(0, 255, 157, 0.4);
+    }
+
+    .pay-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      color: #0a0f1c;
+      box-shadow: 0 0 22px rgba(0, 255, 157, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pay-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 35px rgba(0, 255, 157, 0.7);
+    }
+
+    .pay-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    #pay-result {
+      margin-top: 18px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--green);
+      min-height: 24px;
+    }
+
+    #bg-chart {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 22px; }
+      .summary-price { font-size: 26px; }
+    }
+        .steps {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .step .dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .step.active {
+      color: var(--green);
+    }
+
+    .step.active .dot {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.5);
+    }
+
+    .step.done .dot {
+      background: var(--green);
+      color: #0a0f1c;
+      border-color: var(--green);
+    }
+
+    .step-line {
+      width: 40px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .step-line.done {
+      background: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-chart"></canvas>
+
+  <header>
+    <h1 id="payment-title">Payment</h1>
+    <div class="header-right">
+      <button class="theme-btn" id="theme-toggle">☀️ Light</button>
+      <a href="subscription.html">Back to Plans</a>
+    </div>
+  </header>
+    <div class="steps">
+      <div class="step done"><span class="dot">✓</span> Plans</div>
+      <div class="step-line done"></div>
+      <div class="step active"><span class="dot">2</span> Payment</div>
+      <div class="step-line"></div>
+      <div class="step"><span class="dot">3</span> Success</div>
+    </div>
+  <main>
+    <div class="panel">
+      <div class="summary">
+        <div class="summary-info">
+          <p>Plan: <span id="plan-name">—</span></p>
+          <p>Billing: <span id="plan-billing">Monthly</span></p>
+        </div>
+        <div class="summary-price">
+          <span id="plan-price">—</span>
+          <small>IRT</small>
+        </div>
+      </div>
+
+      <p class="section-title">Choose your bank gateway</p>
+
+      <div class="banks">
+        <button class="bank-btn" data-bank="zarinpal">
+          <span class="logo">Z</span>
+          ZarinPal
+        </button>
+        <button class="bank-btn" data-bank="mellat">
+          <span class="logo">M</span>
+          Mellat
+        </button>
+        <button class="bank-btn" data-bank="saman">
+          <span class="logo">S</span>
+          Saman
+        </button>
+        <button class="bank-btn" data-bank="idpay">
+          <span class="logo">I</span>
+          IDPay
+        </button>
+      </div>
+
+      <button class="pay-btn" id="pay-btn" disabled>Proceed to Payment</button>
+      <div id="pay-result"></div>
+    </div>
+  </main>
+
+  <script>
+    // ---------- Theme ----------
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      themeBtn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+    });
+    if (localStorage.getItem("theme") === "light") {
+      document.body.classList.add("light");
+      themeBtn.textContent = "🌙 Dark";
+    }
+
+    // ---------- Plan summary ----------
+    const planNameEl = document.getElementById("plan-name");
+    const planBillingEl = document.getElementById("plan-billing");
+    const planPriceEl = document.getElementById("plan-price");
+
+    const plan = localStorage.getItem("selectedPlan") || "basic";
+    const billing = localStorage.getItem("billing") || "monthly";
+
+    const prices = {
+      basic: { monthly: 290000, yearly: 230000 },
+      pro: { monthly: 890000, yearly: 710000 },
+      elite: { monthly: 2490000, yearly: 1990000 }
+    };
+
+    const price = prices[plan]?.[billing] || 0;
+    planNameEl.textContent = plan.toUpperCase();
+    planBillingEl.textContent = billing === "yearly" ? "Yearly" : "Monthly";
+    planPriceEl.textContent = price.toLocaleString("en-US");
+
+    // ---------- Bank selection ----------
+    const bankButtons = document.querySelectorAll(".bank-btn");
+    const payBtn = document.getElementById("pay-btn");
+    const payResult = document.getElementById("pay-result");
+    let selectedBank = null;
+
+    bankButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bankButtons.forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedBank = btn.dataset.bank;
+        payBtn.disabled = false;
+        payResult.textContent = `Selected gateway: ${selectedBank}`;
+      });
+    });
+
+    // ---------- Proceed ----------
+    payBtn.addEventListener("click", () => {
+      if (!selectedBank) return;
+      payResult.textContent = `Redirecting to ${selectedBank} gateway...`;
+
+      // اینجا رفیقت API رو صدا می‌زنه:
+      // fetch("/api/payment", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify({ plan, billing, amount: price, bank: selectedBank })
+      // })
+      // .then(r => r.json())
+      // .then(data => window.location.href = data.paymentUrl);
+
+      setTimeout(() => {
+        payResult.textContent = `Demo: would redirect to ${selectedBank} gateway.`;
+      }, 800);
+    });
+
+    // ---------- Magnet ----------
+    const magnetElements = document.querySelectorAll("button, .theme-btn, header a");
+    magnetElements.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        el.style.transform = `translate(${(e.clientX - cx) * 0.25}px, ${(e.clientY - cy) * 0.25}px)`;
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "translate(0, 0)";
+      });
+    });
+
+    // ---------- Background chart ----------
+    const bgChart = document.getElementById("bg-chart");
+    const bgCtx = bgChart.getContext("2d");
+
+    function resizeBgChart() {
+      bgChart.width = window.innerWidth;
+      bgChart.height = window.innerHeight;
+    }
+    resizeBgChart();
+    window.addEventListener("resize", resizeBgChart);
+
+    const bgData = [];
+    let bgPrice = 100;
+    for (let i = 0; i < 100; i++) {
+      bgPrice += (Math.random() - 0.48) * 1.2;
+      bgData.push(bgPrice);
+    }
+
+    function drawBgChart() {
+      const w = bgChart.width;
+      const h = bgChart.height;
+      bgCtx.clearRect(0, 0, w, h);
+
+      bgPrice += (Math.random() - 0.48) * 0.8;
+      bgData.push(bgPrice);
+      if (bgData.length > 100) bgData.shift();
+
+      const min = Math.min(...bgData);
+      const max = Math.max(...bgData);
+      const range = max - min || 1;
+      const stepX = w / (bgData.length - 1);
+
+      for (let i = 1; i < bgData.length; i++) {
+        const x1 = (i - 1) * stepX;
+        const y1 = h - ((bgData[i - 1] - min) / range) * (h * 0.6) - h * 0.2;
+        const x2 = i * stepX;
+        const y2 = h - ((bgData[i] - min) / range) * (h * 0.6) - h * 0.2;
+        const isUp = bgData[i] >= bgData[i - 1];
+        bgCtx.beginPath();
+        bgCtx.moveTo(x1, y1);
+        bgCtx.lineTo(x2, y2);
+        bgCtx.strokeStyle = isUp ? "rgba(0,255,157,0.7)" : "rgba(255,77,109,0.7)";
+        bgCtx.lineWidth = 2;
+        bgCtx.stroke();
+      }
+
+      setTimeout(() => requestAnimationFrame(drawBgChart), 60);
+    }
+    drawBgChart();
+
+        // ---------- Text Decode ----------
+    const paymentTitle = document.getElementById("payment-title");
+    const finalPaymentText = "Payment";
+    const paymentChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*";
+
+    let revealedPayment = 0;
+    let paymentCounter = 0;
+    const paymentSpeed = 8;
+
+    function decodePayment() {
+      let output = "";
+      for (let i = 0; i < finalPaymentText.length; i++) {
+        if (finalPaymentText[i] === " ") {
+          output += " ";
+        } else if (i < revealedPayment) {
+          output += finalPaymentText[i];
+        } else {
+          output += paymentChars[Math.floor(Math.random() * paymentChars.length)];
+        }
+      }
+
+      paymentTitle.textContent = output;
+      paymentCounter++;
+
+      if (paymentCounter % paymentSpeed === 0) {
+        revealedPayment++;
+      }
+
+      if (revealedPayment < finalPaymentText.length) {
+        requestAnimationFrame(decodePayment);
+      } else {
+        paymentTitle.textContent = finalPaymentText;
+      }
+    }
+
+    decodePayment();
+
+        payBtn.addEventListener("click", () => {
+      if (!selectedBank) return;
+      localStorage.setItem("selectedBank", selectedBank);
+
+      payResult.textContent = `Redirecting to ${selectedBank} gateway...`;
+
+      setTimeout(() => {
+        window.location.href = "success.html";
+      }, 800);
+    });
+  </script>
+</body>
+</html>
