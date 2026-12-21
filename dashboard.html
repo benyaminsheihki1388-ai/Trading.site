@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Dashboard</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0f1c;
+      --panel: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #00ff9d;
+      --red: #ff4d6d;
+      --blue: #00b8ff;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --panel: rgba(0,0,0,0.03);
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    body {
+      font-family: 'Inter', Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 40px 20px;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 157, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(0, 184, 255, 0.1), transparent 45%);
+      background-attachment: fixed;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      max-width: 1100px;
+      margin: 0 auto 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    #clock {
+      font-size: 14px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    header a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    header a:hover, .theme-btn:hover {
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.6);
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
+      transform: translateY(-2px);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    #market-select {
+      animation: fadeUp 0.8s ease 0.25s both;
+    }
+
+    #market-select h2 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    #market-select p {
+      color: var(--muted);
+      margin-bottom: 30px;
+    }
+
+    .market-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .market-btn {
+      position: relative;
+      padding: 30px 24px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+
+    .market-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(0, 255, 157, 0.25), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .market-btn:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 255, 157, 0.6);
+      box-shadow: 0 10px 30px rgba(0, 255, 157, 0.2);
+    }
+
+    .market-btn:hover::before { opacity: 1; }
+
+    .market-btn:active { transform: translateY(-1px) scale(0.98); }
+
+    .market-btn.active {
+      border-color: var(--green);
+      box-shadow: 0 0 25px rgba(0, 255, 157, 0.4);
+    }
+
+    #market-data {
+      margin-top: 40px;
+      animation: fadeUp 0.8s ease 0.4s both;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 255, 157, 0.4);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .card .price {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card .change {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    .trade-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .buy-btn, .sell-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .buy-btn {
+      background: var(--green);
+      color: #0a0f1c;
+    }
+
+    .sell-btn {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .buy-btn:hover, .sell-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px rgba(0, 255, 157, 0.4);
+    }
+
+    .search-box {
+      margin-bottom: 16px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.25);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    th {
+      background: rgba(0, 255, 157, 0.08);
+      color: var(--green);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    #start-section {
+      margin-top: 40px;
+      text-align: center;
+      animation: fadeUp 0.8s ease 0.55s both;
+    }
+
+    #start-trade-btn {
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      color: #0a0f1c;
+      border: none;
+      padding: 14px 36px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.35);
+    }
+
+    #start-trade-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(0, 255, 157, 0.7);
+    }
+
+    #start-trade-btn:active { transform: scale(0.97); }
+
+    #trail-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -10%;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 255, 157, 0.18), transparent 65%);
+      animation: breathe 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 24px; }
+      #market-select h2 { font-size: 22px; }
+      #chart-container { height: 180px; }
+      th, td { padding: 8px; font-size: 13px; }
+      .market-btn { padding: 20px 16px; font-size: 18px; }
+    }
+       button, .theme-btn, header a {
+      position: relative;
+      transition: transform 0.2s ease-out, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+      will-change: transform;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="dashboard-title">Trading Dashboard</h1>
+    <div class="header-right">
+      <span class="live-badge"><span class="live-dot"></span> Live Market</span>
+      <span id="clock">--:--:-- UTC</span>
+      <button class="theme-btn" id="theme-toggle">☀️ Light</button>
+      <a href="big project.html">Back to Home</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="market-select">
+      <h2>Choose your market</h2>
+      <p>Select a market to view live data and start trading.</p>
+
+      <div class="market-buttons">
+        <button class="market-btn" data-market="forex">Forex Market</button>
+        <button class="market-btn" data-market="crypto">Crypto Market</button>
+      </div>
+    </section>
+
+    <section id="market-data">
+    
+
+      <div class="cards" id="cards"></div>
+
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search pair...">
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Pair</th>
+            <th>Price</th>
+            <th>24h Change</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr>
+            <td colspan="4" style="text-align:center; color:var(--muted);">
+              Choose a market to see data
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="start-section">
+      <button id="start-trade-btn">Let's Start</button>
+    </section>
+  </main>
+
+  <canvas id="trail-canvas"></canvas>
+
+  <script>
+    // ---------- Trail ----------
+    const trailCanvas = document.getElementById("trail-canvas");
+    const trailCtx = trailCanvas.getContext("2d");
+    function resizeTrail() {
+      trailCanvas.width = window.innerWidth;
+      trailCanvas.height = window.innerHeight;
+    }
+    resizeTrail();
+    window.addEventListener("resize", resizeTrail);
+
+    const trailPoints = [];
+    const MAX_POINTS = 35;
+    let lastMouse = null;
+
+    window.addEventListener("mousemove", (e) => {
+      const current = { x: e.clientX, y: e.clientY };
+      if (lastMouse) {
+        const dx = current.x - lastMouse.x;
+        const dy = current.y - lastMouse.y;
+        const dist = Math.hypot(dx, dy);
+        const steps = Math.max(1, Math.floor(dist / 8));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          trailPoints.push({
+            x: lastMouse.x + dx * t,
+            y: lastMouse.y + dy * t,
+            life: 1
+          });
+        }
+      } else {
+        trailPoints.push({ x: current.x, y: current.y, life: 1 });
+      }
+      lastMouse = current;
+      while (trailPoints.length > MAX_POINTS) trailPoints.shift();
+    });
+
+    function drawTrail() {
+      trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+      for (let i = 0; i < trailPoints.length; i++) {
+        const p = trailPoints[i];
+        p.life -= 0.04;
+        if (p.life <= 0) continue;
+        const radius = 16 * p.life;
+        const alpha = p.life * 0.55;
+        const grad = trailCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+        grad.addColorStop(0, `rgba(0, 255, 157, ${alpha})`);
+        grad.addColorStop(1, "rgba(0, 255, 157, 0)");
+        trailCtx.beginPath();
+        trailCtx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        trailCtx.fillStyle = grad;
+        trailCtx.fill();
+      }
+      while (trailPoints.length && trailPoints[0].life <= 0) trailPoints.shift();
+      requestAnimationFrame(drawTrail);
+    }
+    drawTrail();
+
+    // ---------- Text decode ----------
+    const titleEl = document.getElementById("dashboard-title");
+    const finalText = "Trading Dashboard";
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*";
+    let revealed = 0;
+    let counter = 0;
+    const speed = 8;
+
+    function decodeText() {
+      let output = "";
+      for (let i = 0; i < finalText.length; i++) {
+        if (finalText[i] === " ") output += " ";
+        else if (i < revealed) output += finalText[i];
+        else output += chars[Math.floor(Math.random() * chars.length)];
+      }
+      titleEl.textContent = output;
+      counter++;
+      if (counter % speed === 0) revealed++;
+      if (revealed < finalText.length) requestAnimationFrame(decodeText);
+      else titleEl.textContent = finalText;
+    }
+    decodeText();
+
+    // ---------- Clock ----------
+    const clockEl = document.getElementById("clock");
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getUTCHours()).padStart(2, "0");
+      const mm = String(now.getUTCMinutes()).padStart(2, "0");
+      const ss = String(now.getUTCSeconds()).padStart(2, "0");
+      clockEl.textContent = `${hh}:${mm}:${ss} UTC`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ---------- Theme toggle ----------
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      themeBtn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+    });
+    if (localStorage.getItem("theme") === "light") {
+      document.body.classList.add("light");
+      themeBtn.textContent = "🌙 Dark";
+    }
+
+    // ---------- Market data ----------
+    const marketData = {
+      forex: [
+        { pair: "EUR / USD", price: 1.0832, change: 0.42 },
+        { pair: "GBP / USD", price: 1.2654, change: -0.18 },
+        { pair: "USD / JPY", price: 149.32, change: 0.27 },
+        { pair: "AUD / USD", price: 0.6521, change: -0.31 }
+      ],
+      crypto: [
+        { pair: "BTC / USD", price: 64250, change: 2.41 },
+        { pair: "ETH / USD", price: 3120, change: -0.82 },
+        { pair: "SOL / USD", price: 148.6, change: 5.12 },
+        { pair: "BNB / USD", price: 592.3, change: 0.64 }
+      ]
+    };
+
+    const cardsContainer = document.getElementById("cards");
+    const tableBody = document.getElementById("table-body");
+    const marketButtons = document.querySelectorAll(".market-btn");
+    const searchInput = document.getElementById("search-input");
+
+    let currentMarket = localStorage.getItem("market") || null;
+
+    function renderMarket(market) {
+      const items = marketData[market];
+      const query = searchInput.value.toLowerCase();
+
+      cardsContainer.innerHTML = "";
+      items.slice(0, 3).forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${item.pair}</h3>
+          <div class="price">$${item.price.toLocaleString()}</div>
+          <div class="change ${item.change >= 0 ? "up" : "down"}">
+            ${item.change >= 0 ? "+" : ""}${item.change.toFixed(2)}%
+          </div>
+          <div class="trade-actions">
+            <button class="buy-btn" data-pair="${item.pair}" data-action="buy">Buy</button>
+            <button class="sell-btn" data-pair="${item.pair}" data-action="sell">Sell</button>
+          </div>
+        `;
+        cardsContainer.appendChild(card);
+      });
+
+      tableBody.innerHTML = "";
+      const filtered = items.filter(i => i.pair.toLowerCase().includes(query));
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No results</td></tr>`;
+      } else {
+        filtered.forEach((item) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${item.pair}</td>
+            <td>$${item.price.toLocaleString()}</td>
+            <td class="${item.change >= 0 ? "up" : "down"}">
+              ${item.change >= 0 ? "+" : ""}${item.change.toFixed(2)}%
+            </td>
+            <td>
+              <button class="buy-btn" data-pair="${item.pair}" data-action="buy">Buy</button>
+              <button class="sell-btn" data-pair="${item.pair}" data-action="sell">Sell</button>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+      }
+
+      attachTradeButtons();
+    }
+
+    function attachTradeButtons() {
+      document.querySelectorAll(".buy-btn, .sell-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          localStorage.setItem("selectedPair", btn.dataset.pair);
+          localStorage.setItem("selectedAction", btn.dataset.action);
+          window.location.href = "trade.html";
+        });
+      });
+    }
+
+    marketButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        marketButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMarket = btn.dataset.market;
+        localStorage.setItem("market", currentMarket);
+        renderMarket(currentMarket);
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      if (currentMarket) renderMarket(currentMarket);
+    });
+
+    if (currentMarket) {
+      document.querySelector(`.market-btn[data-market="${currentMarket}"]`)?.classList.add("active");
+      renderMarket(currentMarket);
+    }
+    // ---------- Live price updates ----------
+    setInterval(() => {
+      Object.keys(marketData).forEach((market) => {
+        marketData[market].forEach((item) => {
+          const drift = (Math.random() - 0.5) * (market === "forex" ? 0.002 : 0.8);
+          item.price = Math.max(0.01, item.price + drift);
+          item.change = +(item.change + (Math.random() - 0.5) * 0.3).toFixed(2);
+        });
+      });
+      if (currentMarket) renderMarket(currentMarket);
+    }, 2500);
+    // ---------- Start button ----------
+    document.getElementById("start-trade-btn").addEventListener("click", () => {
+      window.location.href = "trade.html";
+    });
+       // ---------- Magnet Effect ----------
+    const magnetElements = document.querySelectorAll("button, .theme-btn, header a");
+
+    magnetElements.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const dx = e.clientX - centerX;
+        const dy = e.clientY - centerY;
+
+        el.style.transform = `translate(${dx * 0.3}px, ${dy * 0.3}px)`;
+      });
+
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "translate(0px, 0px)";
+      });
+    });
+        document.getElementById("start-trade-btn").addEventListener("click", () => {
+      window.location.href = "subscription.html";
+    });
+  </script>
+</body>
+</html>

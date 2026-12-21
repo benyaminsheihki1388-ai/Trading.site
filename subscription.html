@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscription Plans</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0f1c;
+      --panel: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #00ff9d;
+      --red: #ff4d6d;
+      --blue: #00b8ff;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --panel: rgba(0,0,0,0.03);
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    body {
+      font-family: 'Inter', Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 40px 20px;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 157, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(0, 184, 255, 0.1), transparent 45%);
+      background-attachment: fixed;
+    }
+
+    header {
+      max-width: 1000px;
+      margin: 0 auto 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .back-link, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .back-link:hover, .theme-btn:hover {
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.6);
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
+      transform: translateY(-2px);
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    .intro h2 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .intro p {
+      color: var(--muted);
+    }
+
+    .billing-toggle {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 30px;
+      animation: fadeUp 0.8s ease 0.25s both;
+    }
+
+    .billing-toggle span {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .billing-toggle .active-label {
+      color: var(--green);
+    }
+
+    .switch {
+      position: relative;
+      width: 56px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      cursor: pointer;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--green);
+      transition: transform 0.3s ease;
+      box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+    }
+
+    .switch.yearly::after {
+      transform: translateX(28px);
+    }
+
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 22px;
+      animation: fadeUp 0.8s ease 0.35s both;
+    }
+
+    .plan {
+      padding: 26px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 255, 157, 0.5);
+      box-shadow: 0 10px 30px rgba(0, 255, 157, 0.15);
+    }
+
+    .plan h3 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .price {
+      font-size: 34px;
+      font-weight: 800;
+      margin: 10px 0 16px;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .price span {
+      font-size: 15px;
+      color: var(--muted);
+      -webkit-text-fill-color: var(--muted);
+    }
+
+    ul.features {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    ul.features li {
+      padding: 6px 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    ul.features li::before {
+      content: "✓ ";
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .select-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      color: #0a0f1c;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.3);
+    }
+
+    .select-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 30px rgba(0, 255, 157, 0.6);
+    }
+
+    .plan.selected {
+      border-color: var(--green);
+      box-shadow: 0 0 28px rgba(0, 255, 157, 0.35);
+    }
+
+    .plan.selected .select-btn {
+      background: var(--green);
+      color: #0a0f1c;
+    }
+
+    .plan .badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #0a0f1c;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #confirm-bar {
+      margin-top: 36px;
+      text-align: center;
+      animation: fadeUp 0.8s ease 0.5s both;
+    }
+
+    #confirm-btn {
+      padding: 14px 40px;
+      border: none;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      color: #0a0f1c;
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #confirm-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(0, 255, 157, 0.7);
+    }
+
+    #result {
+      margin-top: 18px;
+      font-weight: 700;
+      color: var(--green);
+      min-height: 24px;
+    }
+
+    #bg-chart {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    button, .back-link, .theme-btn {
+      will-change: transform;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 24px; }
+      .intro h2 { font-size: 24px; }
+    }
+        .steps {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .step .dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .step.active {
+      color: var(--green);
+    }
+
+    .step.active .dot {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.5);
+    }
+
+    .step.done .dot {
+      background: var(--green);
+      color: #0a0f1c;
+      border-color: var(--green);
+    }
+
+    .step-line {
+      width: 40px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .step-line.done {
+      background: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-chart"></canvas>
+
+  <button class="theme-btn" id="theme-toggle">☀️ Light</button>
+
+  <header>
+    <h1 id="main-title">Choose Your Plan</h1>
+    <a class="back-link" href="dashboard.html">Back to Dashboard</a>
+  </header>
+    <div class="steps">
+      <div class="step active"><span class="dot">1</span> Plans</div>
+      <div class="step-line"></div>
+      <div class="step"><span class="dot">2</span> Payment</div>
+      <div class="step-line"></div>
+      <div class="step"><span class="dot">3</span> Success</div>
+    </div>
+  <main>
+    <div class="intro">
+      <h2>Upgrade Your Trading Experience</h2>
+      <p>Pick the plan that fits your goals and start trading smarter.</p>
+    </div>
+
+    <div class="billing-toggle">
+      <span id="monthly-label" class="active-label">Monthly</span>
+      <div class="switch" id="billing-switch"></div>
+      <span id="yearly-label">Yearly <small style="color:var(--green);">-20%</small></span>
+    </div>
+
+       <div class="plans">
+      <div class="plan" data-plan="free" data-monthly="0" data-yearly="0">
+        <h3>Free</h3>
+        <div class="price"><span class="price-value">0</span> <span>IRT / month</span></div>
+        <ul class="features">
+          <li>Limited market data</li>
+          <li>1 analysis per day</li>
+          <li>Community support</li>
+        </ul>
+        <button class="select-btn">Select Free</button>
+      </div>
+
+      <div class="plan" data-plan="basic" data-monthly="290000" data-yearly="230000">
+        <h3>Basic</h3>
+        <div class="price"><span class="price-value">290,000</span> <span>IRT / month</span></div>
+        <ul class="features">
+          <li>Real-time market data</li>
+          <li>Basic chart tools</li>
+          <li>Email support</li>
+        </ul>
+        <button class="select-btn">Select Basic</button>
+      </div>
+
+      <div class="plan" data-plan="pro" data-monthly="890000" data-yearly="710000">
+        <span class="badge">Popular</span>
+        <h3>Pro</h3>
+        <div class="price"><span class="price-value">890,000</span> <span>IRT / month</span></div>
+        <ul class="features">
+          <li>Everything in Basic</li>
+          <li>Advanced indicators</li>
+          <li>Priority support</li>
+          <li>Portfolio analytics</li>
+        </ul>
+        <button class="select-btn">Select Pro</button>
+      </div>
+
+      <div class="plan" data-plan="elite" data-monthly="2490000" data-yearly="1990000">
+        <h3>Elite</h3>
+        <div class="price"><span class="price-value">2,490,000</span> <span>IRT / month</span></div>
+        <ul class="features">
+          <li>Everything in Pro</li>
+          <li>Dedicated account manager</li>
+          <li>Custom alerts & signals</li>
+          <li>API access</li>
+        </ul>
+        <button class="select-btn">Select Elite</button>
+      </div>
+    </div>
+
+    <div id="confirm-bar">
+      <button id="confirm-btn">Confirm Subscription</button>
+      <div id="result"></div>
+    </div>
+  </main>
+
+  <script>
+    // ---------- Theme ----------
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      themeBtn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+    });
+    if (localStorage.getItem("theme") === "light") {
+      document.body.classList.add("light");
+      themeBtn.textContent = "🌙 Dark";
+    }
+
+    // ---------- Billing toggle ----------
+    const billingSwitch = document.getElementById("billing-switch");
+    const monthlyLabel = document.getElementById("monthly-label");
+    const yearlyLabel = document.getElementById("yearly-label");
+    const plans = document.querySelectorAll(".plan");
+
+    let isYearly = false;
+
+    function updatePrices() {
+      plans.forEach((plan) => {
+        const monthly = plan.dataset.monthly;
+        const yearly = plan.dataset.yearly;
+        const valueEl = plan.querySelector(".price-value");
+        valueEl.textContent = Number(isYearly ? yearly : monthly).toLocaleString("en-US");
+      });
+    }
+
+    billingSwitch.addEventListener("click", () => {
+      isYearly = !isYearly;
+      billingSwitch.classList.toggle("yearly", isYearly);
+      monthlyLabel.classList.toggle("active-label", !isYearly);
+      yearlyLabel.classList.toggle("active-label", isYearly);
+      updatePrices();
+    });
+
+    // ---------- Select plan ----------
+    const resultEl = document.getElementById("result");
+    let selectedPlan = localStorage.getItem("selectedPlan") || null;
+
+    function highlightSelected() {
+      plans.forEach((p) => {
+        p.classList.toggle("selected", p.dataset.plan === selectedPlan);
+      });
+    }
+    highlightSelected();
+
+    plans.forEach((plan) => {
+      plan.querySelector(".select-btn").addEventListener("click", () => {
+        selectedPlan = plan.dataset.plan;
+        localStorage.setItem("selectedPlan", selectedPlan);
+        highlightSelected();
+        resultEl.style.color = "var(--green)";
+        resultEl.textContent = `Selected plan: ${selectedPlan}`;
+      });
+    });
+
+      document.getElementById("confirm-btn").addEventListener("click", () => {
+      if (!selectedPlan) {
+        resultEl.textContent = "Please select a plan first.";
+        resultEl.style.color = "var(--red)";
+        return;
+      }
+
+      resultEl.style.color = "var(--green)";
+      resultEl.textContent = `Subscription confirmed for ${selectedPlan} plan! 🎉`;
+
+      setTimeout(() => {
+        if (selectedPlan === "free") {
+          window.location.href = "dashboard.html";
+        } else {
+          window.location.href = "payment.html";
+        }
+      }, 800);
+    });
+    // ---------- Magnet Effect ----------
+    const magnetElements = document.querySelectorAll("button, .back-link, .theme-btn");
+
+    magnetElements.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const dx = e.clientX - centerX;
+        const dy = e.clientY - centerY;
+
+        el.style.transform = `translate(${dx * 0.3}px, ${dy * 0.3}px)`;
+      });
+
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "translate(0px, 0px)";
+      });
+    });
+
+    // ---------- Background chart ----------
+    const bgChart = document.getElementById("bg-chart");
+    const bgCtx = bgChart.getContext("2d");
+
+    function resizeBgChart() {
+      bgChart.width = window.innerWidth;
+      bgChart.height = window.innerHeight;
+    }
+    resizeBgChart();
+    window.addEventListener("resize", resizeBgChart);
+
+    const bgData = [];
+    let bgPrice = 100;
+    for (let i = 0; i < 100; i++) {
+      bgPrice += (Math.random() - 0.48) * 1.2;
+      bgData.push(bgPrice);
+    }
+
+    function drawBgChart() {
+      const w = bgChart.width;
+      const h = bgChart.height;
+      bgCtx.clearRect(0, 0, w, h);
+
+      bgPrice += (Math.random() - 0.48) * 0.8;
+      bgData.push(bgPrice);
+      if (bgData.length > 100) bgData.shift();
+
+      const min = Math.min(...bgData);
+      const max = Math.max(...bgData);
+      const range = max - min || 1;
+      const stepX = w / (bgData.length - 1);
+
+      for (let i = 1; i < bgData.length; i++) {
+        const x1 = (i - 1) * stepX;
+        const y1 = h - ((bgData[i - 1] - min) / range) * (h * 0.6) - h * 0.2;
+        const x2 = i * stepX;
+        const y2 = h - ((bgData[i] - min) / range) * (h * 0.6) - h * 0.2;
+
+        const isUp = bgData[i] >= bgData[i - 1];
+
+        bgCtx.beginPath();
+        bgCtx.moveTo(x1, y1);
+        bgCtx.lineTo(x2, y2);
+        bgCtx.strokeStyle = isUp
+          ? "rgba(0, 255, 157, 0.7)"
+          : "rgba(255, 77, 109, 0.7)";
+        bgCtx.lineWidth = 2;
+        bgCtx.stroke();
+      }
+
+      setTimeout(() => requestAnimationFrame(drawBgChart), 60);
+    }
+
+    drawBgChart();
+
+    // ---------- Text Decode ----------
+    const mainTitle = document.getElementById("main-title");
+    const finalTitle = "Choose Your Plan";
+    const titleChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*";
+
+    let revealedTitle = 0;
+    let titleCounter = 0;
+    const titleSpeed = 8;
+
+    function decodeTitle() {
+      let output = "";
+      for (let i = 0; i < finalTitle.length; i++) {
+        if (finalTitle[i] === " ") {
+          output += " ";
+        } else if (i < revealedTitle) {
+          output += finalTitle[i];
+        } else {
+          output += titleChars[Math.floor(Math.random() * titleChars.length)];
+        }
+      }
+
+      mainTitle.textContent = output;
+      titleCounter++;
+
+      if (titleCounter % titleSpeed === 0) {
+        revealedTitle++;
+      }
+
+      if (revealedTitle < finalTitle.length) {
+        requestAnimationFrame(decodeTitle);
+      } else {
+        mainTitle.textContent = finalTitle;
+      }
+    }
+
+    decodeTitle();
+  </script>
+</body>
+</html>
